@@ -477,6 +477,6 @@
   };
 
   ICONS.capim = '<img src="img/grass.png" alt="">';
-  ICONS.laco = '<img src="img/rope.png" alt="">';
+  ICONS.laco = '<img src="img/laco.png" alt="">';
   CR.Art = { load, IMG, grassWind, background, cowboy, rope, item, target, spawn, text, updateFx, drawFx, fx, ICONS, star };
 })();
