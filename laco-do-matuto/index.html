@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5b3a1e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Laço do Matuto">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Laço do Matuto</title>
+<meta name="claude:search" content="Laço do Matuto: jogo de celular, com pasto realista, em que um vaqueiro ou vaqueira lança um laço pendular para capturar bezerros, bois Nelore e bois de elite numa pastagem brasileira, desviando de cupinzeiros e rolos de arame farpado. Dez fases com meta de dinheiro e tempo, e uma Casa Agropecuária entre as fases para comprar copo de leite, capim e alicate. Visual 2D colorido de fazenda, no estilo de jogos de garra e gancho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Archivo:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="loading menu">
+<div id="app">
+  <header id="hudTop" class="hud">
+    <button id="bPause" class="ib" aria-label="Pausar"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <div class="hl"><small>Laço do Matuto</small><b id="hLevel">Nível 1</b></div>
+    <div class="hm"><small>Saldo</small><b id="hMoney">$ 0</b></div>
+    <div class="hg"><small>Meta</small><b id="hGoal">$ 600</b></div>
+    <div class="ht" id="hTimeBox"><small>Tempo</small><b id="hTime">60</b></div>
+    <button id="bSound" class="ib" aria-label="Som"></button>
+  </header>
+
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="aimHint" hidden>Toque num cupinzeiro ou arame para usar o alicate</div>
+    <div id="toast"></div>
+    <div id="loader">Selando o cavalo...</div>
+  </main>
+
+  <footer id="hudBot" class="hud">
+    <div class="prog" aria-label="Progresso da meta"><i id="pFill"></i><span id="pText">$ 0 de $ 600</span></div>
+    <div class="row">
+      <button id="bCut" class="tool" aria-label="Usar alicate"><span class="ico" data-icon="alicate"></span><b id="cutN">0</b></button>
+      <button id="bThrow" class="throw"><span class="ico" data-icon="laco"></span>Lançar laço</button>
+      <div class="side">
+        <span id="bstLeite" class="chip" hidden title="Copo de leite ativo"><span class="ico" data-icon="leite"></span>Força</span>
+        <span id="bstCapim" class="chip" hidden title="Capim ativo"><span class="ico" data-icon="capim"></span>Capim</span>
+        <button id="bFinish" class="finish" hidden>Encerrar</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TELAS -->
+  <section class="screen" id="sTitle">
+    <div class="card title">
+      <div class="logo">
+        <h1>Laço do Matuto</h1>
+        <p class="ribbon">Pecuária de corte</p>
+      </div>
+      <div class="heroes"><img src="img/calf.png" alt="Bezerro Nelore"><img id="heroChar" src="img/cowboy.png" alt="Seu personagem" class="cb"><img src="img/elite.png" alt="Boi Nelore de elite"></div>
+      <p class="hello" id="hello"></p>
+      <p class="lead">Lace bezerros e bois Nelore, desvie dos cupinzeiros e do arame farpado e bata a meta de cada fase.</p>
+      <div class="btns">
+        <button id="bPlay" class="big">Jogar</button>
+        <button id="bLevels">Escolher nível</button>
+        <button id="bResults">Resultados e recordes</button>
+        <button id="bHelp">Como jogar</button>
+        <button id="bProfile">Trocar personagem ou nome</button>
+      </div>
+      <div class="toggles">
+        <button id="tSound" class="tg"></button>
+        <button id="tVib" class="tg"></button>
+      </div>
+      <p class="rec" id="titleRec"></p>
+      <button id="bReset" class="link">Recomeçar do zero</button>
+      <button id="bInstall" class="link" hidden>Instalar no celular</button>
+      <div class="credits">
+        <span>Realização</span>
+        <div class="logos"><img src="img/logo-uff.png" alt="UFF, Universidade Federal Fluminense"><img src="img/logo-neeppp.png" alt="NEEPPP"></div>
+        <small>Desenvolvido por Róberson Machado Pimentel</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="sProfile">
+    <div class="card">
+      <h2>Quem vai laçar?</h2>
+      <div class="chars" role="radiogroup" aria-label="Personagem">
+        <button class="char" data-c="cowboy" role="radio"><img src="img/cowboy.png" alt=""><b>Vaqueiro</b></button>
+        <button class="char" data-c="cowgirl" role="radio"><img src="img/cowgirl.png" alt=""><b>Vaqueira</b></button>
+      </div>
+      <label class="lbl" for="pName">Seu nome</label>
+      <input id="pName" maxlength="18" autocomplete="nickname" placeholder="Digite seu nome" enterkeyhint="done">
+      <p id="pErr" class="err"></p>
+      <div class="btns"><button id="pOk" class="big">Vamos laçar!</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sResults">
+    <div class="card wide">
+      <h2>Resultados e recordes</h2>
+      <div class="goalbox"><span>Recorde de saldo</span><b id="rcBest">$ 0</b><span id="rcWho"></span></div>
+      <h3>Melhor captura por nível</h3>
+      <div id="rcLevels" class="lvbest"></div>
+      <h3>Últimas fases jogadas</h3>
+      <div class="scroll"><table class="tally hist" id="rcHist"></table></div>
+      <div class="btns row2"><button class="back">Voltar</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sLevels">
+    <div class="card wide">
+      <h2>Escolha o nível</h2>
+      <div id="lvGrid" class="lvgrid"></div>
+      <div class="btns row2"><button class="back">Voltar</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sHelp">
+    <div class="card wide help">
+      <h2>Como jogar</h2>
+      <p>O laço balança sozinho de um lado para o outro. <b>Toque na tela</b> (ou no botão <b>Lançar laço</b>) quando ele apontar para o animal que você quer.</p>
+      <p>Animais pesados demoram mais para chegar. Obstáculos não valem nada e fazem você perder tempo. O <b>arame farpado</b> ainda enrosca o laço por um instante.</p>
+      <div id="legend" class="legend"></div>
+      <h3>Casa Agropecuária</h3>
+      <p>Depois de cada fase vencida você pode gastar o saldo em melhorias para a fase seguinte:</p>
+      <ul class="shoplist" id="helpShop"></ul>
+      <p><b>Alicate:</b> enquanto estiver puxando um obstáculo, aperte o alicate para cortá-lo na hora. Com o laço parado, aperte o alicate e toque no obstáculo que quer tirar do caminho.</p>
+      <p><b>Bônus:</b> cada boi de elite rende +$ 100 no fim da fase. Se bater a meta e encerrar antes do tempo, cada segundo que sobrou vale +$ 10.</p>
+      <p class="small">No computador: Espaço lança, A usa o alicate, P pausa.</p>
+      <div class="btns row2"><button class="back">Voltar</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sIntro">
+    <div class="card">
+      <p class="kicker" id="inDiff"></p>
+      <h2 id="inTitle">Nível 1</h2>
+      <div class="goalbox"><span>Meta</span><b id="inGoal">$ 600</b><span id="inTime">em 60 segundos</span></div>
+      <div id="inLegend" class="legend mini"></div>
+      <p id="inBoosts" class="boostline"></p>
+      <div class="btns"><button id="bStart" class="big">Começar</button><button class="back">Menu</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sPause">
+    <div class="card">
+      <h2>Pausado</h2>
+      <div class="btns">
+        <button id="bResume" class="big">Continuar</button>
+        <button id="bRestart">Reiniciar fase</button>
+        <button id="bQuit">Sair para o menu</button>
+      </div>
+      <div class="toggles"><button id="tSound2" class="tg"></button><button id="tVib2" class="tg"></button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sResult">
+    <div class="card">
+      <p class="kicker" id="rsKicker"></p>
+      <h2 id="rsTitle"></h2>
+      <table class="tally" id="rsTable"></table>
+      <p id="rsNote" class="small"></p>
+      <div class="btns" id="rsBtns"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sShop">
+    <div class="card wide shop">
+      <div class="store">
+        <div class="awning"></div>
+        <h2>Casa Agropecuária</h2>
+        <p class="small">Produtos para a próxima fase. Nada é obrigatório.</p>
+      </div>
+      <div class="wallet">Saldo disponível <b id="shBal">$ 0</b></div>
+      <div id="shItems" class="products"></div>
+      <div class="btns row2"><button id="bNext" class="big">Seguir</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sFinal">
+    <div class="card final">
+      <p class="kicker">Dez fases concluídas</p>
+      <h2 id="fnTitle">Campeão do Rancho!</h2>
+      <p>Você laçou a boiada inteira e virou lenda da região.</p>
+      <div class="goalbox"><span>Saldo final</span><b id="fnBal">$ 0</b><span id="fnRec"></span></div>
+      <div class="btns"><button id="fnAgain" class="big">Jogar de novo</button><button id="fnMenu">Menu</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sConfirm">
+    <div class="card">
+      <h2 id="cfTitle">Tem certeza?</h2>
+      <p id="cfText"></p>
+      <div class="btns"><button id="cfYes" class="big danger">Sim</button><button id="cfNo">Cancelar</button></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/level.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
