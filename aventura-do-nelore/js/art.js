@@ -2,7 +2,7 @@
 import { COLS, ROWS, TILE, ITEMS } from './config.js';
 
 export const SPRITES = {};
-const SPRITE_FILES = ['nelore', 'placa', 'placa_ex', 'cigarra', 'fogo', 'carroca', 'rato', 'mosca', 'onca', 'minotauro', 'cipo', 'barranco'];
+const SPRITE_FILES = ['boi', 'placa', 'cigarra', 'fogo', 'carroca', 'rato', 'mosca', 'onca', 'minotauro', 'cipo', 'barranco'];
 
 export function loadSprites(base = 'img/') {
   return Promise.all(SPRITE_FILES.map(n => new Promise(res => {
@@ -416,11 +416,10 @@ export function drawItemIcon(g, type, cx, cy, size, t = 0) {
       g.beginPath(); g.moveTo(u * 4.2, -u * 2.2); g.lineTo(u * 2.9, -u * 3.4); g.lineTo(u * 2.9, -u * 1.0); g.closePath(); g.fill();
       g.lineWidth = u * 0.5; for (const yy of [0.4, 1.8]) { g.beginPath(); g.moveTo(-u * 4.6, u * yy); g.lineTo(-u * 3.6, u * yy); g.stroke(); }
       break;
-    case 'fire': // explosão estrela
-      g.beginPath();
-      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? u * 1.7 : u * 3.8; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
-      g.closePath(); g.fill();
-      blob(g, 0, 0, u * 1.2, '#ffd23a');
+    case 'fire': // nuvem que se espalha (alcance)
+      blob(g, -u * 1.3, u * 0.6, u * 1.7, '#fff'); blob(g, u * 1.3, u * 0.6, u * 1.7, '#fff'); blob(g, 0, -u * 0.6, u * 2, '#fff');
+      g.lineWidth = u * 0.7;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.beginPath(); g.moveTo(dx * u * 3.2, dy * u * 3.2 + u * 0.2); g.lineTo(dx * u * 4.4, dy * u * 4.4 + u * 0.2); g.stroke(); }
       break;
     case 'giant':
       ellipse(g, 0, u * 1.6, u * 3.8, u * 1.8, '#fff');

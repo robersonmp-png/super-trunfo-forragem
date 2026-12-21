@@ -18,9 +18,9 @@ Jogo de laçar bezerros e bois Nelore no pasto, com 10 fases e a Casa Agropecuá
 - Funciona sem internet depois da primeira abertura. Ao atualizar o jogo, mude a versão `V` em `laco-do-matuto/sw.js`.
 - Todos os valores do jogo (metas, preços, pesos) ficam em `laco-do-matuto/js/config.js`.
 
-## Aventura do Nelore
+## BULLBOOM (antes Aventura do Nelore)
 
-Jogo de ação em grade para celular: o boi Nelore usa placas de fezes explosivas para vencer cigarrinhas, bonecos de fogo, carroças, ratos e onças, e enfrenta o Boi Gigante Minotauro na sexta fase. Realização: UFF e NEEPPP. Desenvolvido por Róberson Machado Pimentel.
+Jogo de ação em grade para celular: o boi usa placas de fezes que explodem numa nuvem de fumaça marrom para vencer cigarrinhas, bonecos de fogo, carroças, ratos e onças, e enfrenta o Boi Gigante Minotauro na sexta fase. Realização: UFF e NEEPPP. Desenvolvido por Róberson Machado Pimentel.
 
 **Jogar:** https://robersonmp-png.github.io/super-trunfo-forragem/aventura-do-nelore/
 

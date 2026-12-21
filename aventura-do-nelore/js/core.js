@@ -391,10 +391,18 @@ export class Game {
     this.bombs = this.bombs.filter(b => !b.done);
     for (const e of this.enemies) {
       if (!e.alive) continue;
+      if (e.type === 'minotauro') {
+        // o chefão é grande: a fumaça em qualquer casa que o corpo dele ocupa já acerta
+        let hitK = -1;
+        for (const cx of [Math.floor(e.x), Math.ceil(e.x)]) for (const cy of [Math.floor(e.y), Math.ceil(e.y)]) {
+          if (Math.abs(e.x - cx) < 0.75 && Math.abs(e.y - cy) < 0.75 && this.fire[key(cx, cy)] > 0) hitK = key(cx, cy);
+        }
+        if (hitK >= 0) this.hurtBoss(e, this.fireGiant[hitK] ? 2 : 1);
+        continue;
+      }
       const k = key(Math.round(e.x), Math.round(e.y));
       if (this.fire[k] <= 0) continue;
-      if (e.type === 'minotauro') this.hurtBoss(e, this.fireGiant[k] ? 2 : 1);
-      else this.killEnemy(e);
+      this.killEnemy(e);
     }
     const p = this.player;
     if (this.status === 'playing' && this.fire[key(Math.round(p.x), Math.round(p.y))] > 0) this.hurtPlayer('fire');
