@@ -1,4 +1,4 @@
-/* Aventura do Nelore: estilos. Paleta de fazenda: capim, terra, ouro do sol e creme. */
+/* BULLBOOM: estilos. Paleta de fazenda: capim, terra, ouro do sol e creme. */
 :root {
   --grass: #3d7a24; --grass-d: #24501a; --earth: #5b3a1e; --earth-d: #3a2410;
   --gold: #f2b134; --gold-d: #c98510; --cream: #fff6e0; --red: #d4352e; --ink: #2b1a0c;
@@ -106,17 +106,22 @@ h2 { font-size: 28px; color: var(--earth); } h3 { font-size: 20px; color: var(--
 .link { display: block; margin: 10px auto 0; text-decoration: underline; font-weight: 700; color: var(--earth); }
 .link.danger { color: var(--red); }
 
-.title { padding-top: 8px; }
-.logo { position: relative; padding-top: 4px; }
-.logo .hero { width: 58%; max-width: 220px; filter: drop-shadow(0 8px 6px rgba(0,0,0,.3)); animation: heroBob 2.4s ease-in-out infinite; }
-@keyframes heroBob { 50% { transform: translateY(-6px) rotate(-1.5deg); } }
-.logo h1 { margin: -8px 0 6px; font-size: 52px; line-height: .9; color: #fff; -webkit-text-stroke: 3px #5b3a1e; paint-order: stroke fill; text-shadow: 0 5px 0 #5b3a1e, 0 8px 10px rgba(0,0,0,.35); }
-.logo h1 small { display: block; font-size: 24px; color: var(--gold); -webkit-text-stroke: 2px #5b3a1e; }
+.title { padding-top: 0; }
+#sTitle { background: #fdf3dc; align-items: flex-start; }
+#sTitle .card { background: none; border: 0; box-shadow: none; padding: 0 2px; width: min(520px, 100%); max-height: none; overflow: visible; }
+.cover { display: block; width: 100%; aspect-ratio: 1; border-radius: 22px; box-shadow: 0 8px 22px rgba(60,30,0,.28); margin: 0 auto 10px; animation: coverIn .5s ease-out; }
+@keyframes coverIn { from { transform: scale(.94); opacity: 0; } }
+@media (orientation: landscape) {
+  #sTitle { align-items: center; }
+  #sTitle .card { width: min(940px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 22px; align-items: center; }
+  #sTitle .cover { grid-row: 1 / span 4; max-height: calc(100vh - 30px); width: auto; max-width: 100%; margin: 0; }
+}
 .rec { font-weight: 700; font-size: 14px; color: var(--earth); margin: 10px 0 0; min-height: 1em; }
 .credits { margin-top: 14px; border-top: 2px dashed rgba(91,58,30,.35); padding-top: 10px; }
 .logos { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .logos span { font-size: 11px; font-weight: 800; color: var(--earth); text-transform: uppercase; letter-spacing: .5px; }
-.logos img { height: 44px; border-radius: 6px; background: #fff; padding: 2px; }
+.logos { gap: 22px; }
+.logos img { height: 56px; width: auto; object-fit: contain; }
 .credits small { display: block; margin-top: 6px; font-weight: 700; color: var(--earth); font-size: 12px; }
 
 .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

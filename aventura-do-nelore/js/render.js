@@ -6,7 +6,7 @@ const MIN_TILE = 40;      // tamanho mínimo da casa em pixels de tela (CSS)
 
 // Como cada desenho é mostrado: altura em casas, para que lado olha, onde ficam os pés.
 const LOOK = {
-  nelore:    { h: 1.02, face: 1, foot: 0.4 },
+  boi:       { h: 1.16, face: -1, foot: 0.42 },
   cigarra:   { h: 0.72, face: -1, foot: 0.3 },
   fogo:      { h: 1.18, face: 1, foot: 0.42 },
   carroca:   { h: 1.02, face: 1, foot: 0.4 },
@@ -49,16 +49,22 @@ export class Renderer {
     this.cv.width = Math.round(cssW * this.dpr);
     this.cv.height = Math.round(cssH * this.dpr);
     this.cv.style.width = cssW + 'px'; this.cv.style.height = cssH + 'px';
-    const fit = Math.min(cssW / COLS, cssH / ROWS);
-    // cabe inteiro? usa o mapa todo; se não, aproxima um pouco e a câmera segue o Nelore
-    const ts = fit >= MIN_TILE ? Math.floor(fit) : Math.max(MIN_TILE, Math.min(46, Math.floor(cssH / ROWS)));
-    this.TS = Math.round(ts * this.dpr);
-    this.fits = fit >= MIN_TILE;
     this.tilesetFor = null; // refaz as peças no novo tamanho
     tintCache.clear();
   }
 
+  /** Tamanho da casa. Na batalha final a arena inteira fica sempre à vista, para o chefão nunca atacar de fora da tela. */
+  computeTS(game) {
+    const fit = Math.min(this.cssW / COLS, this.cssH / ROWS);
+    let ts;
+    if (game && game.phase.boss) ts = Math.max(20, Math.floor(fit));
+    else ts = fit >= MIN_TILE ? Math.floor(fit) : Math.max(MIN_TILE, Math.min(46, Math.floor(this.cssH / ROWS)));
+    return Math.round(ts * this.dpr);
+  }
+
   prepare(game) {
+    const ts = this.computeTS(game);
+    if (ts !== this.TS) { this.TS = ts; this.tilesetFor = null; tintCache.clear(); }
     const key = game.phase.key + ':' + this.TS + ':' + game.seed;
     if (this.tilesetFor === key && this.game === game) return;
     this.game = game;
@@ -92,9 +98,15 @@ export class Renderer {
         case 'explode': {
           const [px, py] = P(e.x, e.y);
           this.shake = Math.max(this.shake, e.giant ? 0.45 : 0.22);
-          for (let i = 0; i < 10; i++) this.puff(px, py, i % 2 ? '#f4efe6' : '#d6cbb8', 0.22, 0.9);
-          for (let i = 0; i < 12; i++) this.spark(px, py, ['#7a5230', '#5e7a2a', '#8f6a3a'][i % 3], 0.07, 7);
-          for (let i = 0; i < 10; i++) this.spark(px, py, '#ffd23a', 0.04, 9);
+          const browns = ['#5a3518', '#744622', '#8f5c2e', '#a9763f', '#c39259'];
+          // fumaça que se espalha pelos braços da cruz e vai sumindo devagar
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let i = 0; i < 3; i++) {
+            const sp = TS * (1.2 + Math.random() * 1.4) * (e.giant ? 1.4 : 1);
+            this.particles.push({ k: 'puff', x: px, y: py, vx: dx * sp + (Math.random() - 0.5) * TS * 0.6, vy: dy * sp + (Math.random() - 0.5) * TS * 0.6 - TS * 0.3, r: TS * (0.14 + Math.random() * 0.1), c: browns[(i + dx + 2) % 5], life: 1.1 + Math.random() * 0.5, max: 1.6 });
+          }
+          for (let i = 0; i < 8; i++) this.puff(px, py, browns[i % 5], 0.24, 1.3);
+          for (let i = 0; i < 10; i++) this.spark(px, py, browns[i % 3], 0.06, 7); // respingos cartunescos
+          this.float(px, py - TS * 0.5, e.giant ? 'BOOM!' : 'PLOFT!', '#fff3d6', '#5a3518', 0.7);
           break;
         }
         case 'block': {
@@ -117,7 +129,7 @@ export class Renderer {
           this.float(px, py - TS * 0.3, '+' + e.points, '#fff', '#e0502a', 1.1);
           break;
         }
-        case 'shield': this.flash = 0.25; this.ring((game.player.x + 0.5) * TS, (game.player.y + 0.5) * TS, '#1aa39a'); break;
+        case 'shield': this.hurtT = 0.6; this.flash = 0.25; this.ring((game.player.x + 0.5) * TS, (game.player.y + 0.5) * TS, '#1aa39a'); break;
         case 'bosshit': { const [px, py] = P(e.x, e.y); this.float(px, py - TS * 1.8, 'AI!', '#fff', '#d4352e', 0.9); this.shake = 0.35; break; }
         case 'bossstage': this.shake = 0.6; this.flash = 0.35; break;
         case 'bossstun': { const [px, py] = P(e.x, e.y); this.shake = 0.3; for (let i = 0; i < 10; i++) this.puff(px, py + TS * 0.3, '#cdb48a', 0.2, 0.7); break; }
@@ -227,11 +239,11 @@ export class Renderer {
     const pulse = 1 + Math.sin(b.t * (urgent ? 26 : 9)) * (urgent ? 0.09 : 0.04);
     const shakeX = urgent ? (Math.random() - 0.5) * TS * 0.08 : 0;
     const size = (b.giant ? 1.45 : 1.0) * pulse;
-    const img = scaled(urgent ? 'placa_ex' : 'placa', TS * (urgent ? 0.66 : 0.46) * size);
+    const img = scaled('placa', TS * (urgent ? 0.56 : 0.46) * size);
     g.save(); g.translate(x + shakeX, y + TS * 0.2);
     const spawn = Math.min(1, b.t / 0.18);
     g.scale(spawn * (1.15 - 0.15 * spawn), spawn);
-    if (b.giant) { const grd = g.createRadialGradient(0, 0, TS * 0.1, 0, 0, TS * 0.8); grd.addColorStop(0, 'rgba(255,90,40,.45)'); grd.addColorStop(1, 'rgba(255,90,40,0)'); g.fillStyle = grd; g.fillRect(-TS, -TS, TS * 2, TS * 2); }
+    if (b.giant) { const grd = g.createRadialGradient(0, 0, TS * 0.1, 0, 0, TS * 0.8); grd.addColorStop(0, 'rgba(120,70,30,.45)'); grd.addColorStop(1, 'rgba(120,70,30,0)'); g.fillStyle = grd; g.fillRect(-TS, -TS, TS * 2, TS * 2); }
     g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(0, TS * 0.05, TS * 0.38 * size, TS * 0.1 * size, 0, 0, Math.PI * 2); g.fill();
     if (img) g.drawImage(img, -img.width / 2, -img.height + TS * 0.08);
     // anel do tempo
@@ -239,12 +251,12 @@ export class Renderer {
     g.beginPath(); g.arc(0, -TS * 0.55 * size, TS * 0.1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (left / b.fuse)); g.stroke();
     g.restore();
     // fumacinha
-    if (Math.random() < (urgent ? 0.5 : 0.12)) this.particles.push({ k: 'puff', x: x + (Math.random() - 0.5) * TS * 0.2, y: y - TS * 0.2, vx: (Math.random() - 0.5) * TS * 0.3, vy: -TS * 0.8, r: TS * 0.06, c: urgent ? '#c9b98e' : '#e6decb', life: 0.7, max: 0.7 });
+    if (Math.random() < (urgent ? 0.5 : 0.12)) this.particles.push({ k: 'puff', x: x + (Math.random() - 0.5) * TS * 0.2, y: y - TS * 0.2, vx: (Math.random() - 0.5) * TS * 0.3, vy: -TS * 0.8, r: TS * 0.06, c: urgent ? '#8f5c2e' : '#b8946a', life: 0.7, max: 0.7 });
   }
 
   drawPlayer(g, game, TS, t) {
     const p = game.player;
-    const L = LOOK.nelore;
+    const L = LOOK.boi;
     let x = (p.x + 0.5) * TS, y = (p.y + 0.5) * TS + TS * L.foot;
     const dying = game.status === 'dying' || game.status === 'dead';
     let rot = 0, sxs = 1, sys = 1, alpha = 1;
@@ -257,10 +269,12 @@ export class Renderer {
       if (Math.random() < 0.3) this.spark(x, y - TS * 0.8, ['#ffd23a', '#ff6fa8', '#7fd6ff'][Math.floor(Math.random() * 3)], 0.05, 4, true);
     }
     if (p.scared && !dying) { x += Math.sin(t * 60) * TS * 0.025; }
+    if (this.hurtT > 0) { this.hurtT -= 1 / 60; x += Math.sin(t * 70) * TS * 0.06; rot += Math.sin(t * 50) * 0.12; } // levou um golpe
+    if (p.moving && p.speed >= 2 && Math.random() < 0.25) this.puff(x - p.face * TS * -0.3, y - TS * 0.05, '#d8c49a', 0.07, 0.4); // correndo: poeira
     if (dying) { const d = Math.min(1, game.statusT / 0.6); rot = d * Math.PI / 2 * p.face; alpha = Math.max(0, 1 - Math.max(0, game.statusT - 1.0) / 0.7); y -= Math.sin(d * Math.PI) * TS * 0.3; }
     if (p.invuln > 0 && !dying && game.status !== 'cleared' && Math.floor(t * 12) % 2) alpha *= 0.35;
     const h = TS * L.h;
-    const img = dying && game.statusT > 0.15 ? tinted('nelore', h, 'rgba(60,40,30,.55)') : scaled('nelore', h);
+    const img = dying && game.statusT > 0.15 ? tinted('boi', h, 'rgba(60,40,30,.55)') : (this.hurtT > 0.3 ? tinted('boi', h, 'rgba(255,255,255,.7)') : scaled('boi', h));
     g.save(); g.translate(x, y); g.globalAlpha = alpha;
     g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(0, -TS * 0.02, TS * 0.42, TS * 0.11, 0, 0, Math.PI * 2); g.fill();
     g.rotate(rot); g.scale(sxs * (p.face === L.face ? 1 : -1), sys);
@@ -345,35 +359,44 @@ export class Renderer {
     }
   }
 
+  /** Explosão de esterco: nuvem de fumaça marrom que se expande, se espalha e some (nada de fogo). */
   drawFire(g, game, TS, t) {
     g.save();
+    const SHADES = ['#5a3518', '#744622', '#8f5c2e', '#a9763f', '#c39259'];
     for (let k = 0; k < game.fire.length; k++) {
       const f = game.fire[k];
       if (f <= 0) continue;
-      const x = (k % COLS + 0.5) * TS, y = (((k / COLS) | 0) + 0.5) * TS;
-      const life = 1 - f / BOMB.fireTime;
-      const s = life < 0.15 ? life / 0.15 : 1 - (life - 0.15) * 0.75;
+      const cx = k % COLS, cy = (k / COLS) | 0;
+      const x = (cx + 0.5) * TS, y = (cy + 0.5) * TS;
+      const life = 1 - f / BOMB.fireTime;                       // 0 -> 1
+      const grow = 1 - Math.pow(1 - Math.min(1, life / 0.45), 3);  // expansão rápida, depois assenta
+      const fade = life < 0.12 ? life / 0.12 : 1 - Math.max(0, life - 0.35) / 0.65 * 0.75;
       const h = game.fireH[k], v = game.fireV[k];
-      const wob = 1 + Math.sin(t * 40 + k) * 0.05;
-      const layer = (scale, color) => {
-        g.fillStyle = color;
-        const r = TS * 0.4 * scale * s * wob;
-        if (h && v) { g.beginPath(); g.arc(x, y, r * 1.25, 0, Math.PI * 2); g.fill(); }
-        if (h) capsule(g, x - TS * 0.52, y - r, TS * 1.04, r * 2);
-        if (v) capsule(g, x - r, y - TS * 0.52, r * 2, TS * 1.04);
-        if (!h && !v) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
-      };
-      layer(1.3, game.fireGiant[k] ? 'rgba(190,40,150,.9)' : 'rgba(214,64,18,.92)');
-      layer(1.05, '#ff8a1a');
-      layer(0.72, '#ffc93a');
-      layer(0.38, '#fffbe0');
-      if (h && v) { // miolo da explosão: estrela cartunesca
-        g.save(); g.translate(x, y); g.rotate(t * 3 + k);
-        g.fillStyle = 'rgba(255,240,150,.9)'; g.beginPath();
-        for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = (i % 2 ? 0.35 : 0.7) * TS * s; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-        g.closePath(); g.fill(); g.restore();
+      const big = game.fireGiant[k] ? 1.12 : 1;
+      // 7 bolotas por casa, com posições fixas por casa (não piscam) e leve deriva
+      for (let i = 0; i < 7; i++) {
+        const seed = Math.sin(k * 12.9898 + i * 78.233) * 43758.5453;
+        const rA = seed - Math.floor(seed), rB = (seed * 7.13) - Math.floor(seed * 7.13);
+        let ox = (rA - 0.5) * 0.7, oy = (rB - 0.5) * 0.7;
+        if (h && !v) oy *= 0.45; if (v && !h) ox *= 0.45;     // segue o braço da cruz
+        ox *= TS * (0.6 + grow * 0.5); oy *= TS * (0.6 + grow * 0.5);
+        const drift = life * TS * 0.18;
+        const r = TS * (0.2 + 0.16 * rA + 0.1 * grow) * big * (0.75 + grow * 0.45);
+        const px = x + ox, py = y + oy - drift;
+        g.globalAlpha = Math.max(0, fade) * 0.82;
+        g.fillStyle = SHADES[(i + k) % 3];
+        g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = Math.max(0, fade) * 0.7;
+        g.fillStyle = SHADES[3 + (i % 2)];                     // brilho cartunesco por cima
+        g.beginPath(); g.arc(px - r * 0.25, py - r * 0.3, r * 0.55, 0, Math.PI * 2); g.fill();
+      }
+      if (h && v && life < 0.5) { // miolo: anel de choque marrom claro
+        g.globalAlpha = (1 - life / 0.5) * 0.8;
+        g.strokeStyle = '#d9b07a'; g.lineWidth = TS * 0.08;
+        g.beginPath(); g.arc(x, y, TS * (0.3 + life * 1.6) * big, 0, Math.PI * 2); g.stroke();
       }
     }
+    g.globalAlpha = 1;
     g.restore();
   }
 

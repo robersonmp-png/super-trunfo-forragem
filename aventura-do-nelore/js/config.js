@@ -31,7 +31,7 @@ export const ITEMS = {
   bomb:      { name: 'Superprodução',     short: '+1 placa',         color: '#8a5a2b' },
   speed:     { name: 'Patas velozes',     short: 'Mais rápido',      color: '#2f80c9' },
   kick:      { name: 'Chute poderoso',    short: 'Chute as placas',  color: '#7d3fb8' },
-  fire:      { name: 'Superexplosão',     short: '+1 de alcance',    color: '#e0502a' },
+  fire:      { name: 'Superexplosão',     short: '+1 de alcance',    color: '#b8662a' },
   giant:     { name: 'Placa gigante',     short: 'Placa gigante',    color: '#5b7d1f' },
   shield:    { name: 'Escudo protetor',   short: 'Escudo',           color: '#1aa39a' },
   detonator: { name: 'Detonação especial',short: 'Detone quando quiser', color: '#d4352e' },
