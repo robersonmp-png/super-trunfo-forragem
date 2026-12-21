@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3d6b1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aventura do Nelore">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Aventura do Nelore</title>
+<meta name="claude:search" content="Aventura do Nelore: jogo de ação em grade para celular, no estilo arcade de explosivos em labirinto. Um boi Nelore branco solta placas de esterco que explodem em cruz para vencer cigarrinhas, bonecos de fogo, carroças, ratos e onças em seis fases da fazenda brasileira, até o chefão Boi Gigante Minotauro. Visual 2.5D colorido, joystick na tela, artefatos e estrelas.">
+<meta name="description" content="Jogo de celular em grade: um boi Nelore usa placas de esterco explosivas para vencer cigarrinhas, bonecos de fogo, carroças, ratos, onças e o Minotauro. UFF / NEEPPP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Archivo:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="menu">
+<div id="app">
+  <header id="hud">
+    <button id="bPause" class="ib" aria-label="Pausar"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+    <div class="hcol hphase"><small id="hPhaseN">Fase 1</small><b id="hPhase">Pastagem Verde</b></div>
+    <div class="hcol hlives" aria-label="Vidas"><span class="heart">❤</span><b id="hLives">3</b></div>
+    <div class="hcol hscore"><small>Pontos</small><b id="hScore">0</b></div>
+    <button id="bSound" class="ib" aria-label="Som"></button>
+  </header>
+  <div id="hud2">
+    <div class="prog" aria-label="Progresso da fase"><i id="pFill"></i><span id="pText">Inimigos: 0/4</span></div>
+    <div id="powers" aria-label="Artefatos"></div>
+  </div>
+
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="bossBar" hidden><span>Boi Gigante Minotauro</span><div class="bb"><i id="bossFill"></i><em></em><em></em></div></div>
+    <div id="tutorial" hidden><div class="tbox"><span id="tIcon"></span><p id="tText"></p></div></div>
+    <div id="toast"></div>
+  </main>
+
+  <div id="controls">
+    <div id="padZone">
+      <div id="stickBase"><div id="stickKnob"></div></div>
+      <div id="dpad">
+        <button data-dir="0,-1" class="dp up" aria-label="Cima">▲</button>
+        <button data-dir="-1,0" class="dp left" aria-label="Esquerda">◀</button>
+        <button data-dir="1,0" class="dp right" aria-label="Direita">▶</button>
+        <button data-dir="0,1" class="dp down" aria-label="Baixo">▼</button>
+      </div>
+    </div>
+    <div id="actions">
+      <div class="small">
+        <button id="bKick" class="act" hidden aria-label="Chutar placa"><img alt=""><span>Chute</span></button>
+        <button id="bGiant" class="act" hidden aria-label="Placa gigante"><img alt=""><span>Gigante</span><b id="giantN">1</b></button>
+        <button id="bDet" class="act" hidden aria-label="Detonar placa"><img alt=""><span>Detonar</span></button>
+      </div>
+      <button id="bBomb" class="bomb" aria-label="Soltar placa"><img src="img/placa.png" alt=""><span>Placa</span></button>
+    </div>
+  </div>
+
+  <!-- ====== TELAS ====== -->
+  <section class="screen" id="sTitle">
+    <div class="card title">
+      <div class="logo">
+        <img class="hero" src="img/nelore.png" alt="Boi Nelore">
+        <h1><small>Aventura do</small>Nelore</h1>
+      </div>
+      <div class="btns">
+        <button id="bPlay" class="big">Jogar</button>
+        <button id="bSelect">Selecionar fase</button>
+        <button id="bHelp">Instruções</button>
+        <button id="bSettings">Configurações</button>
+      </div>
+      <p class="rec" id="titleRec"></p>
+      <button id="bInstall" class="link" hidden>Instalar no celular</button>
+      <footer class="credits">
+        <div class="logos"><span>Realização</span><img src="img/logo-uff.png" alt="UFF, Universidade Federal Fluminense"><img src="img/logo-neeppp.png" alt="NEEPPP"></div>
+        <small>Desenvolvido por Róberson Machado Pimentel</small>
+      </footer>
+    </div>
+  </section>
+
+  <section class="screen" id="sSelect">
+    <div class="card">
+      <h2>Selecionar fase</h2>
+      <div id="phaseList" class="phases"></div>
+      <button class="back">Voltar</button>
+    </div>
+  </section>
+
+  <section class="screen" id="sHelp">
+    <div class="card help">
+      <h2>Como jogar</h2>
+      <div class="steps">
+        <div><span class="hi">👆</span><p><b>Arraste</b> o dedo no lado esquerdo para andar.</p></div>
+        <div><img src="img/placa.png" alt=""><p><b>Placa</b>: solta uma placa de fezes. Em segundos ela explode em cruz.</p></div>
+        <div><span class="hi">🏃</span><p><b>Fuja</b> da cruz da explosão. Ela também pega você!</p></div>
+        <div><span class="hi">🌿</span><p>Exploda os <b>blocos</b>: alguns escondem <b>artefatos</b> e a <b>porteira</b> de saída.</p></div>
+        <div><span class="hi">🚪</span><p>Elimine <b>todos</b> os inimigos e entre na porteira para passar de fase.</p></div>
+      </div>
+      <h3>Artefatos</h3>
+      <div id="itemList" class="items"></div>
+      <p class="kbd">No computador: setas ou WASD para andar, Espaço para a placa, K chute, G gigante, E detonar, P pausa.</p>
+      <button class="back">Voltar</button>
+    </div>
+  </section>
+
+  <section class="screen" id="sSettings">
+    <div class="card">
+      <h2>Configurações</h2>
+      <div class="set">
+        <button id="tSfx" class="tg"></button>
+        <button id="tMusic" class="tg"></button>
+        <button id="tVib" class="tg"></button>
+        <button id="tCtrl" class="tg"></button>
+        <button id="tTut" class="tg">Rever o tutorial na Fase 1</button>
+      </div>
+      <button id="bReset" class="link danger">Apagar progresso e recordes</button>
+      <button class="back">Voltar</button>
+    </div>
+  </section>
+
+  <section class="screen" id="sIntro">
+    <div class="intro">
+      <small id="iNum">Fase 1</small>
+      <h2 id="iName">Pastagem Verde</h2>
+      <img id="iEnemy" alt="">
+      <p id="iGoal"></p>
+      <span class="tap">Toque para começar</span>
+    </div>
+  </section>
+
+  <section class="screen" id="sPause">
+    <div class="card">
+      <h2>Pausa</h2>
+      <div class="btns">
+        <button id="bResume" class="big">Continuar</button>
+        <button id="bRestart">Reiniciar fase</button>
+        <button id="bPSound" class="tg"></button>
+        <button id="bPHelp">Instruções</button>
+        <button id="bQuit">Sair para o menu</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="sResult">
+    <div class="card result">
+      <h2 id="rTitle">Fase concluída!</h2>
+      <div class="stars" id="rStars"><i>★</i><i>★</i><i>★</i></div>
+      <table id="rTable"></table>
+      <p class="newrec" id="rRec" hidden>Novo recorde!</p>
+      <p class="hint" id="rHint"></p>
+      <div class="btns">
+        <button id="bNext" class="big">Próxima fase</button>
+        <button id="bAgain">Jogar de novo</button>
+        <button id="bMenu">Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="sOver">
+    <div class="card">
+      <h2>Fim de jogo</h2>
+      <img class="sad" src="img/nelore.png" alt="">
+      <p>As vidas acabaram. Tente de novo: você recomeça esta fase com 3 vidas.</p>
+      <div class="btns">
+        <button id="bRetry" class="big">Tentar de novo</button>
+        <button id="bOverMenu">Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="sEnd">
+    <div class="card end">
+      <canvas id="confetti"></canvas>
+      <h2>O Minotauro foi vencido!</h2>
+      <img class="hero jump" src="img/nelore.png" alt="">
+      <p>O Nelore salvou a fazenda das seis ameaças. Parabéns!</p>
+      <p class="total" id="eTotal"></p>
+      <div class="btns">
+        <button id="bEndMenu" class="big">Voltar ao menu</button>
+      </div>
+      <small>Desenvolvido por Róberson Machado Pimentel · UFF / NEEPPP</small>
+    </div>
+  </section>
+
+  <div id="loader">Chamando o Nelore...</div>
+  <div id="rotate" hidden></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
