@@ -15,15 +15,22 @@
   const view = { s: 1, ox: 0, oy: 0, dpr: 1, cw: 0, ch: 0, bg: null };
 
   /* ---------- tamanho da tela ---------- */
-  function resize() {
+  // Um único canvas de fundo, reaproveitado. Criar um novo a cada mudança de
+  // tamanho esgotava a memória de canvas do celular (iPhone em especial) e a
+  // tela do jogo ficava toda verde.
+  const bgCv = document.createElement('canvas');
+  function resize(force) {
     const r = stage.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (!force && w === cv.width && h === cv.height && view.bg) return;
     view.cw = r.width; view.ch = r.height; view.dpr = dpr;
-    cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    cv.width = w; cv.height = h;
     view.s = Math.min(r.width / W, r.height / H);
     view.ox = (r.width - W * view.s) / 2;
     view.oy = (r.height - H * view.s) * 0.3;
-    const bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
+    const bg = bgCv; bg.width = w; bg.height = h;
     const g = bg.getContext('2d');
     g.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.ox, dpr * view.oy);
     Art.background(g, -view.ox / view.s, (r.width - view.ox) / view.s, -view.oy / view.s, (r.height - view.oy) / view.s);
@@ -31,7 +38,11 @@
     view.wx0 = -view.ox / view.s; view.wx1 = (r.width - view.ox) / view.s; view.wy0 = -view.oy / view.s; view.wy1 = (r.height - view.oy) / view.s;
     if (eng) eng.bounds = bounds();
   }
-  new ResizeObserver(resize).observe(stage);
+  new ResizeObserver(() => resize()).observe(stage);
+  // o sistema pode descartar o desenho do canvas com o app em segundo plano
+  cv.addEventListener('contextrestored', () => resize(true));
+  bgCv.addEventListener('contextrestored', () => resize(true));
+  addEventListener('pageshow', () => resize(true));
 
   // o laço vai até a borda visível da tela (o pasto ocupa tudo)
   function bounds() { return { x0: Math.max(view.wx0, -200), x1: Math.min(view.wx1, W + 200), y1: Math.min(view.wy1, H + 200) }; }
@@ -118,7 +129,12 @@
 
   /* ---------- laço principal ---------- */
   let lastT = performance.now(), clock = 0, attractCool = 1.5;
+  let errCount = 0;
   function frame(now) {
+    requestAnimationFrame(frame); // agenda antes: um erro num quadro não congela o jogo
+    try { step(now); } catch (err) { if (errCount++ < 5) console.error('Erro no quadro', err); }
+  }
+  function step(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
     clock += dt;
     if (mode === 'play' && eng) {
@@ -140,7 +156,6 @@
     const e = mode === 'title' ? attract : eng;
     render(e, clock);
     if (eng && (mode === 'play' || mode === 'pause' || mode === 'over')) hudUpdate();
-    requestAnimationFrame(frame);
   }
 
   function hudUpdate() {
@@ -183,7 +198,7 @@
       else if (k === 'p' || k === 'escape') pause();
     } else if (mode === 'pause' && (k === 'p' || k === 'escape')) resume();
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); if (!document.hidden) resize(true); });
 
   /* ---------- fluxo ---------- */
   function persist() { Store.save(S); }
@@ -389,7 +404,6 @@
 
   /* ---------- botões das telas ---------- */
   $('bPlay').onclick = () => { Audio.init(); Audio.S.click(); intro(Math.min(S.unlocked, 10) - 1); };
-  $('bLevels').onclick = () => { Audio.init(); Audio.S.click(); UI.levelGrid(S, i => { Audio.S.click(); intro(i); }); UI.show('sLevels'); };
   $('bHelp').onclick = () => { Audio.init(); Audio.S.click(); UI.show('sHelp'); };
   document.querySelectorAll('.back').forEach(b => b.addEventListener('click', () => { Audio.S.click(); titleScreen(); }));
   $('bStart').onclick = () => start();
@@ -414,6 +428,7 @@
     if (data && data.save) { Store.restore(data.save); S = Store.load(); }
     window.claude?.hot?.snapshot?.(() => ({ save: S }));
     resize();
+    syncToggles();
     titleScreen();
     requestAnimationFrame(frame);
   }

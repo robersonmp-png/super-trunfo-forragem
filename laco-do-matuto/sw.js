@@ -1,9 +1,9 @@
 /* sw.js: guarda o jogo no aparelho para abrir sem internet. Mude V a cada atualização. */
-const V = 'laco-matuto-v1';
+const V = 'laco-matuto-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/config.js', 'js/level.js', 'js/engine.js', 'js/art.js', 'js/audio.js', 'js/storage.js', 'js/ui.js', 'js/main.js',
   'img/cowboy.png', 'img/cowgirl.png', 'img/rope.png', 'img/grass.png', 'img/mound.png', 'img/wire.png',
-  'img/calf.png', 'img/cow.png', 'img/elite.png', 'img/logo-uff.png', 'img/logo-neeppp.png',
+  'img/laco.png', 'img/calf.png', 'img/cow.png', 'img/elite.png', 'img/logo-uff.png', 'img/logo-neeppp.png',
   'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('laco-matuto') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

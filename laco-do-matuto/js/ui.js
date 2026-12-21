@@ -25,7 +25,9 @@
     const fit = { calf: 2.2, cow: 1.45, elite: 1.28, mound: 1.4, wire: 1.6, bag: 2.3 }[type];
     g.translate(120, 86); g.scale(fit, fit);
     CR.Art.item(g, 0.4, it, false, false);
-    return (thumbs[type] = c.toDataURL());
+    thumbs[type] = c.toDataURL();
+    c.width = c.height = 0; // devolve a memória do canvas
+    return thumbs[type];
   }
   function legend(el, mini) {
     const rows = [['calf'], ['cow'], ['elite'], ['bag', '$ 80 a 300'], ['mound'], ['wire']];
