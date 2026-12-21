@@ -1,5 +1,5 @@
 /* sw.js: guarda o jogo no aparelho para abrir sem internet. Mude V a cada atualização. */
-const V = 'aventura-nelore-v2';
+const V = 'aventura-nelore-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/config.js', 'js/level.js', 'js/core.js', 'js/art.js', 'js/render.js', 'js/audio.js', 'js/input.js', 'js/storage.js', 'js/main.js',
   'img/boi.png', 'img/capa.jpg', 'img/placa.png', 'img/cigarra.png', 'img/fogo.png', 'img/carroca.png', 'img/rato.png',
