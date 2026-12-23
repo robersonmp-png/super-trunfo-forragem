@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1b0d16">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chicxulub">
+<title>Chicxulub e a Ameaça de Chiriforinfola</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Chicxulub e a Ameaça de Chiriforinfola: jogo 2D de ação para celular na horizontal, em três fases. Daniel ou Aline corre e pula gatos, cachorros e galos, defende o campus da UFV dos asteroides Chicxulub com um estilingue e luta contra o vilão Chiriforinfola, com socos, chutes, rajadas e golpe supremo. Tem abertura animada, trilha sonora e final.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="palco">
+  <canvas id="cv"></canvas>
+
+  <div id="luta" class="ctl" hidden>
+    <div id="joy" role="application" aria-label="Joystick de movimento"><div id="base"></div><div id="pino"></div></div>
+    <button class="bt atk" data-a="atk" aria-label="Ataque"><svg viewBox="0 0 48 48"><path d="M12 22c0-4 3-6 6-6h14c4 0 6 3 6 7v6c0 7-5 11-12 11h-4c-6 0-10-4-10-10zM18 16v-3a3 3 0 0 1 6 0v3m0 0v-4a3 3 0 0 1 6 0v4m0 1v-2a3 3 0 0 1 6 0v6M12 25h11a4 4 0 0 0 4-4"/></svg><span>Ataque</span></button>
+    <button class="bt pulo" data-a="pulo" aria-label="Salto"><svg viewBox="0 0 48 48"><path d="M24 8 10 23h8v15h12V23h8z"/></svg><span>Salto</span></button>
+    <button class="bt def" data-a="def" aria-label="Defesa"><svg viewBox="0 0 48 48"><path d="M24 7l14 5v11c0 9-6 15-14 18-8-3-14-9-14-18V12z"/></svg><span>Defesa</span></button>
+    <button class="bt pod" data-a="pod" aria-label="Poder especial"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/></svg><span>Poder</span></button>
+  </div>
+  <button id="bSup" class="bt sup" data-a="sup" hidden aria-label="Ataque supremo"><i id="supF"></i><svg viewBox="0 0 48 48"><path d="M27 5 11 27h11l-3 16 18-24H25z"/></svg><span id="supT">Supremo</span></button>
+  <button id="bPausa" class="ic" hidden aria-label="Pausar"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+
+  <div id="hist" class="tela" hidden><button id="bAvanca" aria-label="Continuar"></button><div id="fala"><b id="quem"></b><p id="txt"></p><small>Toque para continuar</small></div><button id="bPular" class="b2">Pular</button></div>
+
+  <div id="menu" class="tela" hidden>
+    <div class="col">
+      <button id="bJogar" class="b1">Jogar</button>
+      <button id="bCont" class="b1 azul" hidden>Continuar</button>
+      <div class="lin"><button id="bComo" class="b2">Como jogar</button><button id="bAj" class="b2">Ajustes</button></div>
+    </div>
+    <p id="rec"></p>
+    <p id="cred"></p>
+  </div>
+
+  <div id="escolha" class="tela" hidden>
+    <h2>Escolha quem vai salvar a Terra</h2>
+    <button class="per" data-q="daniel" aria-pressed="false"><b>Daniel</b><span>Mais força: explosões maiores e golpes mais pesados</span></button>
+    <button class="per dir" data-q="aline" aria-pressed="false"><b>Aline</b><span>Mais agilidade: recarga, passos e combos mais rápidos</span></button>
+    <button id="bVoltaE" class="b2">Voltar</button>
+    <button id="bVai" class="b1" disabled>Escolha acima</button>
+  </div>
+
+  <div id="cartao" class="tela veu" hidden><div class="cx"><small id="cN"></small><h2 id="cT"></h2><p id="cO"></p><ul id="cL"></ul><button id="bIni" class="b1">Começar</button></div></div>
+
+  <div id="pausa" class="tela veu" hidden><div class="cx est"><h2>Pausa</h2><button id="pCont" class="b1">Continuar</button><button id="pRec" class="b2">Recomeçar a fase</button><button id="pAj" class="b2">Ajustes</button><button id="pMenu" class="b2">Menu principal</button></div></div>
+
+  <div id="ajustes" class="tela veu" hidden><div class="cx est"><h2>Ajustes</h2>
+    <button id="aSom" class="chave" role="switch"><span>Som</span><b></b><i></i></button>
+    <button id="aMus" class="chave" role="switch"><span>Música</span><b></b><i></i></button>
+    <button id="aCheia" class="chave" role="switch"><span>Tela inteira</span><b></b><i></i></button>
+    <p id="aNota" hidden>Este aparelho não permite tela inteira pelo navegador.</p>
+    <button id="aOk" class="b1">Voltar</button></div></div>
+
+  <div id="perdeu" class="tela veu" hidden><div class="cx est"><h2 id="dT"></h2><p id="dP"></p><button id="dRec" class="b1">Tentar de novo</button><button id="dMenu" class="b2">Menu principal</button></div></div>
+
+  <div id="fim" class="tela" hidden><h1>MISSÃO CUMPRIDA!</h1><div class="cx"><p id="fP"></p><p id="fS"></p><div class="lin"><button id="fNovo" class="b1">Jogar novamente</button><button id="fMenu" class="b2">Menu principal</button><button id="fCred" class="b2">Créditos</button></div></div></div>
+
+  <div id="info" class="tela veu" hidden><div class="cx larga"><h2 id="iT"></h2><div id="iC"></div><button id="iOk" class="b1">Voltar</button></div></div>
+
+  <div id="carrega"><p>Preparando a missão...</p><div><i id="cg"></i></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
